@@ -75,7 +75,7 @@ export function Details() {
                     <section className={Style.characterBanner} aria-label="Character summary">
                         <img
                             className={Style.characterAvatar}
-                            src={data.media.avatar}
+                            src={data?.media?.avatar}
                             alt="Character Avatar"
                         />
                         <div className={Style.bannerContent}>
