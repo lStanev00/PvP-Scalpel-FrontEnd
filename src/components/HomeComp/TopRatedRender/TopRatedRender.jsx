@@ -37,7 +37,7 @@ export default function TopRatedRender({ topData }) {
                             </header>
                             <div
                                 className={Style.banner}
-                                style={{ backgroundImage: `url(${player.media.banner ? player.media.banner : player.media.avatar})` }}
+                                style={{ backgroundImage: `url(${player.media.banner ? player.media?.banner : player?.media?.avatar})` }}
                             >
                                 <img
                                     className={Style.spec}
