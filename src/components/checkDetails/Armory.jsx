@@ -60,7 +60,7 @@ export default function Armory() {
                         <ItemsTab1 />
                         <img
                             className={Style.charImg}
-                            src={data.media.charImg}
+                            src={data.media?.charImg}
                             alt={`${data?.name}'s Character Image`}
                         />
                         <ItemsTab2 />
