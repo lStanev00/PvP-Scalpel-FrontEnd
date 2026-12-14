@@ -1,5 +1,6 @@
 .player {
     position: relative;
+    container-type: inline-size;
     width: 100%;
     aspect-ratio: 16 / 9;
     overflow: hidden;
@@ -111,6 +112,93 @@
     cursor: wait;
 }
 
+.playbackStatus,
+.playbackError {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    background: rgba(3, 5, 12, 0.48);
+    color: #f5f8ff;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-shadow: 0 1px 5px #03040a;
+    pointer-events: none;
+}
+
+.playbackStatus {
+    animation: showBuffering 120ms ease-out 180ms backwards;
+}
+
+.spinner {
+    width: clamp(1.75rem, 5vw, 2.5rem);
+    aspect-ratio: 1;
+    border: 3px solid rgba(255, 255, 255, 0.25);
+    border-top-color: #00f5d4;
+    border-radius: 50%;
+    animation: spin 850ms linear infinite;
+}
+
+@keyframes showBuffering {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .spinner {
+        animation: none;
+    }
+}
+
+.playbackError {
+    z-index: 6;
+    background: rgba(3, 5, 12, 0.8);
+}
+
+.playbackError button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1rem;
+    border: 1px solid rgba(0, 245, 212, 0.4);
+    border-radius: 8px;
+    background: #103535;
+    color: #b7fff5;
+    font: inherit;
+    text-transform: none;
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.playbackError button:hover {
+    background: #17504f;
+    transform: none;
+}
+
+@container (max-width: 500px) {
+    .playbackStatus,
+    .playbackError {
+        flex-direction: row;
+        padding-bottom: 4.5rem;
+    }
+
+    .playbackStatus .spinner {
+        width: 1.5rem;
+    }
+
+    .player:has(.playbackStatus, .playbackError) .brand {
+        display: none;
+    }
+}
+
 .seekFeedback {
     position: absolute;
     top: 50%;
@@ -219,11 +307,42 @@
     cursor: pointer;
 }
 
+.seekTimeline {
+    --trim-track-height: 4px;
+    position: relative;
+    height: 1.1rem;
+}
+
+.seekTimeline .playedTrack {
+    left: 0;
+    background: #00f5d4;
+}
+
 .seek {
+    position: relative;
+    z-index: 4;
+    appearance: none;
+    background: transparent;
+    margin: 0;
     width: 100%;
-    height: 3px;
+    height: 100%;
     display: block;
-    opacity: 0.78;
+}
+
+.seek::-webkit-slider-thumb {
+    appearance: none;
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 50%;
+    background: #00f5d4;
+}
+
+.seek::-moz-range-thumb {
+    width: 0.8rem;
+    height: 0.8rem;
+    border: 0;
+    border-radius: 50%;
+    background: #00f5d4;
 }
 
 .editableTimeline {
