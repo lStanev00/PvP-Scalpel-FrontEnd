@@ -132,7 +132,7 @@ export default function Watch() {
                     <div className={Style.entry}>
                         <VideoPlayer
                             key={videoDoc._id}
-                            src={buildPath(videoDoc.manifest.video)}
+                            src={buildPath(videoDoc.manifest?.video)}
                             poster={displayVideo?.thumbnail}
                             title={title}
                             brackedId={videoDoc.bracket?._id ?? videoDoc.bracket ?? 0}

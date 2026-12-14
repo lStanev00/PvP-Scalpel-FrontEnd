@@ -1,5 +1,6 @@
 /* eslint-disable react/prop-types -- Props use the documented catalogue display model. */
-import { FiVideo } from "react-icons/fi";
+import { FiEye, FiVideo } from "react-icons/fi";
+import { FaPlay } from "react-icons/fa6";
 import { Link } from "react-router-dom";
 import { publicAssetUrl } from "../../helpers/assets.js";
 import Style from "./VideoCard.module.css";
@@ -18,23 +19,33 @@ const VIEW_ICON_URL = publicAssetUrl("user_action_icons/View_Count.png");
  * @property {{ value: string, exact: string, label: string } | null} [date]
  */
 
-/** @param {{ video: VideoCardData, variant?: "grid" | "compact" }} props */
+/** @param {{ video: VideoCardData, variant?: "grid" | "compact" | "catalogue" }} props */
 export default function VideoCard({ video, variant = "grid" }) {
     const isCompact = variant === "compact";
+    const isCatalogue = variant === "catalogue";
     const Heading = isCompact ? "h3" : "h2";
 
     return (
         <Link
-            className={`${Style.cardLink} ${isCompact ? Style.compact : ""}`}
+            className={`${Style.cardLink} ${Style[variant] || ""}`}
             to={`/watch/${encodeURIComponent(video.id)}`}
         >
             <div className={Style.thumbnail}>
-                {video.thumbnail ? (
-                    <img src={video.thumbnail} alt="" loading="lazy" decoding="async" />
-                ) : (
-                    <span className={Style.thumbnailFallback}>
-                        <FiVideo aria-hidden="true" />
-                    </span>
+                <span className={Style.thumbnailFallback}>
+                    <FiVideo aria-hidden="true" />
+                </span>
+                {video.thumbnail && (
+                    <img
+                        key={video.thumbnail}
+                        src={video.thumbnail}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        onError={(event) => { event.currentTarget.hidden = true; }}
+                    />
+                )}
+                {isCatalogue && (
+                    <span className={Style.playIcon} aria-hidden="true"><FaPlay /></span>
                 )}
             </div>
 
@@ -47,7 +58,9 @@ export default function VideoCard({ video, variant = "grid" }) {
                     <p className={Style.metadata}>
                         {video.views && (
                             <span className={Style.views}>
-                                <img src={VIEW_ICON_URL} alt="" aria-hidden="true" />
+                                {isCatalogue
+                                    ? <FiEye aria-hidden="true" />
+                                    : <img src={VIEW_ICON_URL} alt="" aria-hidden="true" />}
                                 {video.views}
                             </span>
                         )}

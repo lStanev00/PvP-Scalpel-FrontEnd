@@ -17,7 +17,7 @@
  * Optional props:
  * - playRange: { start, end } locks playback to a time range.
  * - editableRange: { start, end, onChange } shows trim range controls.
- * - bufferGate: { enabled, ready, label } shows loading/buffer gate UI.
+ * - bufferGate: { enabled, shortThreshold, longThreshold } controls preview readiness.
  * - media callbacks: onLoadedMetadata, onTimeUpdate, onPlay, onPause, onError.
  * - className: extra wrapper class.
  */
@@ -33,7 +33,8 @@ import {
 } from "react-icons/fa6";
 import { formatMediaTime } from "../../helpers/mediaFormatting.js";
 import Style from "./VideoPlayer.module.css";
-import { getGameBrackets } from "../../helpers/storageOperations/gameData.js";
+import { attachPlayback } from "./playbackRecovery.js";
+import { GAME_DATA_STORAGE_EVENT, getGameBrackets } from "../../helpers/storageOperations/gameData.js";
 
 const PLAYBACK_RATES = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
@@ -77,12 +78,15 @@ export default function VideoPlayer({
 }) {
     const playerRef = useRef(null);
     const videoRef = useRef(null);
+    const playbackRef = useRef(null);
     const controlsTimerRef = useRef(null);
     const seekFeedbackTimerRef = useRef(null);
     const speedFeedbackTimerRef = useRef(null);
     const seekFeedbackRef = useRef({ direction: null, seconds: 0 });
     const heldSeekBoundaryRef = useRef(null);
-    const [playing, setPlaying] = useState(false);
+    const [{ playing, status, attempt }, setPlayback] = useState({
+        playing: false, status: "idle", attempt: 0,
+    });
     const [currentTime, setCurrentTime] = useState(0);
     const [duration, setDuration] = useState(0);
     const [volume, setVolume] = useState(1);
@@ -95,12 +99,28 @@ export default function VideoPlayer({
     const [bufferedRanges, setBufferedRanges] = useState([]);
     const [bufferedPercent, setBufferedPercent] = useState(0);
 
-    const bracket = getGameBrackets().find((entry) => {
-        const { _id } = entry;
-        return _id === brackedId;
-    });
-
+    const [brackets, setBrackets] = useState(getGameBrackets);
+    const bracket = Array.isArray(brackets)
+        ? brackets.find(entry => String(entry._id) === String(brackedId))
+        : null;
     const bufferGateEnabled = bufferGate?.enabled === true;
+    const failed = status === "failed" || !src;
+    const waiting = status === "buffering" || status === "retrying";
+
+    useEffect(() => {
+        const syncBrackets = () => setBrackets(getGameBrackets());
+        window.addEventListener(GAME_DATA_STORAGE_EVENT, syncBrackets);
+        return () => window.removeEventListener(GAME_DATA_STORAGE_EVENT, syncBrackets);
+    }, []);
+
+    useEffect(() => {
+        const playback = attachPlayback(videoRef.current, setPlayback);
+        playbackRef.current = playback;
+        return () => {
+            playback.destroy();
+            playbackRef.current = null;
+        };
+    }, [src]);
 
     useEffect(() => {
         setForwardedRef(mediaRef, videoRef.current);
@@ -147,18 +167,19 @@ export default function VideoPlayer({
         window.clearTimeout(speedFeedbackTimerRef.current);
         seekFeedbackRef.current = { direction: null, seconds: 0 };
         heldSeekBoundaryRef.current = null;
-        setPlaying(false);
         setCurrentTime(0);
         setDuration(0);
-        if (videoRef.current) videoRef.current.playbackRate = 1;
+        if (videoRef.current) {
+            videoRef.current.defaultPlaybackRate = 1;
+            videoRef.current.playbackRate = 1;
+        }
         setPlaybackRate(1);
         setControlsVisible(false);
         setSeekFeedback(null);
         setSpeedFeedback(null);
         setBufferedRanges([]);
         setBufferedPercent(0);
-        if (bufferGateEnabled) videoRef.current?.load();
-    }, [bufferGateEnabled, src]);
+    }, [src]);
 
     const scheduleControlsHide = () => {
         window.clearTimeout(controlsTimerRef.current);
@@ -194,27 +215,20 @@ export default function VideoPlayer({
         if (playing) setControlsVisible(false);
     };
 
-    const togglePlayback = async () => {
+    const togglePlayback = () => {
         const video = videoRef.current;
-        if (!video || !bufferReady) return;
+        if (!video || !src) return;
 
-        if (video.paused) {
-            if (
-                Number.isFinite(rangeStart)
-                && Number.isFinite(rangeEnd)
-                && (video.currentTime < rangeStart || video.currentTime >= rangeEnd)
-            ) {
-                video.currentTime = rangeStart;
-            }
-
-            try {
-                await video.play();
-            } catch {
-                setPlaying(false);
-            }
-        } else {
-            video.pause();
+        if (playing) {
+            playbackRef.current.pause();
+            return;
         }
+        if (!bufferReady && !failed) return;
+
+        if (rangeEnd > rangeStart && (video.currentTime < rangeStart || video.currentTime >= rangeEnd)) {
+            video.currentTime = rangeStart;
+        }
+        playbackRef.current.play();
     };
 
     const handleMetadata = (event) => {
@@ -227,7 +241,7 @@ export default function VideoPlayer({
     };
 
     const updateBufferedState = (video, knownDuration = duration) => {
-        if (!bufferGateEnabled || !video) return;
+        if (!video) return;
 
         const mediaDuration = Number.isFinite(knownDuration) && knownDuration > 0
             ? knownDuration
@@ -245,7 +259,9 @@ export default function VideoPlayer({
         }
 
         setBufferedRanges(nextRanges);
-        setBufferedPercent(Math.min(1, Math.max(0, bufferedDuration / mediaDuration)));
+        if (bufferGateEnabled) {
+            setBufferedPercent(Math.min(1, Math.max(0, bufferedDuration / mediaDuration)));
+        }
     };
 
     const handleTimeUpdate = (event) => {
@@ -361,18 +377,14 @@ export default function VideoPlayer({
         }, 1000);
     };
 
-    const replayFromStart = async () => {
+    const replayFromStart = () => {
         const video = videoRef.current;
         if (!video || !bufferReady) return;
 
         video.currentTime = rangeStart;
         setCurrentTime(rangeStart);
 
-        try {
-            await video.play();
-        } catch {
-            setPlaying(false);
-        }
+        playbackRef.current.play();
     };
 
     const toggleFullscreen = async () => {
@@ -429,6 +441,8 @@ export default function VideoPlayer({
     const seekMin = Math.max(0, rangeStart);
     const seekMax = Math.max(seekMin, Math.min(duration || rangeEnd, rangeEnd));
     const seekValue = Math.min(Math.max(currentTime, seekMin), seekMax || 0);
+    const seekDuration = seekMax - seekMin;
+    const seekPercent = seekDuration > 0 ? ((seekValue - seekMin) / seekDuration) * 100 : 0;
     const hasEditableRange = Boolean(editableRange && duration > 0);
     const editableStart = hasEditableRange
         ? Math.min(Math.max(0, Number(editableRange.start) || 0), duration)
@@ -586,7 +600,7 @@ export default function VideoPlayer({
             data-playing={playing}
             data-editing={hasEditableRange}
             data-fullscreen={fullscreen}
-            data-controls-visible={controlsVisible}
+            data-controls-visible={controlsVisible || (playing && waiting)}
             onPointerMove={handlePlayerPointerMove}
             onKeyDown={handlePlayerKeyDown}
             onKeyUp={handlePlayerKeyUp}
@@ -600,7 +614,7 @@ export default function VideoPlayer({
                 className={Style.video}
                 src={src}
                 poster={poster}
-                preload={bufferGateEnabled ? "auto" : "metadata"}
+                preload="auto"
                 playsInline
                 aria-label={title}
                 onPointerUp={handleVideoPointerUp}
@@ -609,26 +623,40 @@ export default function VideoPlayer({
                 onLoadedData={(event) => updateBufferedState(event.currentTarget)}
                 onCanPlay={(event) => updateBufferedState(event.currentTarget)}
                 onProgress={(event) => updateBufferedState(event.currentTarget)}
+                onEmptied={() => {
+                    setBufferedRanges([]);
+                    setBufferedPercent(0);
+                }}
+                onSeeked={(event) => updateBufferedState(event.currentTarget)}
                 onTimeUpdate={handleTimeUpdate}
                 onPlay={(event) => {
-                    setPlaying(true);
                     setControlsVisible(false);
                     onPlay?.(event);
                 }}
-                onPause={(event) => {
-                    setPlaying(false);
-                    onPause?.(event);
-                }}
+                onPause={onPause}
                 onError={onError}
-                onEnded={() => setPlaying(false)}
             />
 
             <div className={Style.brand} aria-hidden="true">
-                <span className={Style.brandMark}>{brackedId ? bracket.slug : "PVP"}</span>
+                <span className={Style.brandMark}>{brackedId && bracket?.slug ? bracket.slug : "PVP"}</span>
                 <span> {title ? title : "SCALPEL VIEWER"}</span>
             </div>
 
-            {!playing && (
+            {failed ? (
+                <div className={Style.playbackError} role="alert">
+                    <span>{src ? "Video couldn’t load." : "Video unavailable."}</span>
+                    {src && (
+                        <button type="button" onClick={togglePlayback}>
+                            <FaRotateLeft aria-hidden="true" /> Try again
+                        </button>
+                    )}
+                </div>
+            ) : waiting ? (
+                <div className={Style.playbackStatus} role="status">
+                    <span className={Style.spinner} aria-hidden="true" />
+                    {status === "retrying" ? `Retrying… (${attempt})` : "Buffering…"}
+                </div>
+            ) : !playing && (
                 <button
                     type="button"
                     className={Style.centerPlay}
@@ -764,23 +792,45 @@ export default function VideoPlayer({
                         </div>
                     </div>
                 ) : (
-                    <input
-                        className={Style.seek}
-                        type="range"
-                        min={seekMin}
-                        max={seekMax || 0}
-                        step="0.01"
-                        value={seekValue}
-                        onChange={handleSeek}
-                        aria-label="Video position"
-                    />
+                    <div className={Style.seekTimeline}>
+                        <span className={Style.excludedTrack} />
+                        {seekDuration > 0 && bufferedRanges.map(({ start, end }) => {
+                            const from = Math.max(start, seekMin);
+                            const to = Math.min(end, seekMax);
+                            if (to <= from) return null;
+                            return (
+                                <span
+                                    key={start}
+                                    className={Style.bufferedTrack}
+                                    style={{
+                                        left: `${((from - seekMin) / seekDuration) * 100}%`,
+                                        width: `${((to - from) / seekDuration) * 100}%`,
+                                    }}
+                                />
+                            );
+                        })}
+                        <span
+                            className={Style.playedTrack}
+                            style={{ width: `${seekPercent}%` }}
+                        />
+                        <input
+                            className={Style.seek}
+                            type="range"
+                            min={seekMin}
+                            max={seekMax || 0}
+                            step="0.01"
+                            value={seekValue}
+                            onChange={handleSeek}
+                            aria-label="Video position"
+                        />
+                    </div>
                 )}
 
                 <div className={Style.controlRow}>
                     <button
                         type="button"
                         onClick={togglePlayback}
-                        disabled={!bufferReady}
+                        disabled={!src || (!playing && !bufferReady && !failed)}
                         aria-label={
                             bufferReady
                                 ? playing ? "Pause" : "Play"
@@ -793,7 +843,7 @@ export default function VideoPlayer({
                     <button
                         type="button"
                         onClick={replayFromStart}
-                        disabled={!bufferReady}
+                        disabled={!bufferReady || failed || status === "retrying"}
                         aria-label="Replay from start"
                         title={bufferReady ? "Replay from start" : bufferStatus}
                     >
