@@ -1,3 +1,5 @@
+// That's the entry have 1 upper element that is for the provider
+
 import { useContext, useState } from "react";
 import Style from "../../Styles/modular/charDetails.module.css";
 import ReloadBTN from "./reloadBTN.jsx";
@@ -10,6 +12,7 @@ import Armory from "./Armory.jsx";
 import PvPRatingsSection from "./PvPRatingsSection.jsx";
 import Comments from "./Comments.jsx";
 import { CommentsProvider } from "./CommentsContext.js";
+import Warband from "./Warband.jsx";
 
 export function Details() {
     const { data, location } = useContext(CharacterContext);
@@ -108,6 +111,10 @@ export function Details() {
                         />
                         <AchevementsSection />
                     </section>
+
+                    <Warband></Warband>
+
+                    {/* Section talets, stats, armory  */}
                     <section className={Style["armoryLayout"]}>
                         <div className={Style["armoryRight"]}>
                             <TalentsSection />

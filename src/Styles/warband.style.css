@@ -1,0 +1,364 @@
+.warband {
+    width: min(100%, 34rem);
+    margin-inline: auto;
+    padding: 1.05rem 1rem 0.95rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    background:
+        radial-gradient(circle at top center, rgba(255, 255, 255, 0.05), transparent 38%),
+        linear-gradient(180deg, rgba(18, 24, 46, 0.95), rgba(6, 10, 22, 0.98));
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        inset 0 0 18px rgba(255, 255, 255, 0.02),
+        0 0 22px rgba(0, 0, 0, 0.45),
+        0 0 22px rgba(86, 182, 255, 0.08);
+    color: var(--color-text, #eaeef6);
+}
+
+.warband-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.18rem;
+    margin-bottom: 0.65rem;
+    text-align: center;
+}
+
+.warband-title {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #8cc6ff;
+    text-shadow:
+        0 0 10px rgba(121, 184, 255, 0.28),
+        0 0 18px rgba(121, 184, 255, 0.12);
+}
+
+.warband-title::after {
+    content: "";
+    display: block;
+    height: 1px;
+    margin-top: 0.18rem;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, rgba(121, 184, 255, 0.78), transparent);
+    box-shadow: 0 0 10px rgba(121, 184, 255, 0.28);
+}
+
+.warband-status {
+    margin: 0.45rem 0 0;
+    color: rgba(230, 237, 247, 0.72);
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+.warband-picker {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    color: rgba(230, 237, 247, 0.78);
+}
+
+.warband-picker select {
+    appearance: none;
+    field-sizing: content;
+    min-height: 1.75rem;
+    padding: 0 1.25rem;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: inherit;
+    color-scheme: dark;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-align: center;
+    text-align-last: center;
+    text-shadow:
+        0 0 6px rgba(255, 255, 255, 0.08),
+        0 0 14px rgba(255, 255, 255, 0.04);
+    cursor: pointer;
+}
+
+.warband-picker:hover {
+    color: #dff4ff;
+}
+
+.warband-picker option {
+    background: #080c18;
+    color: #f5f8ff;
+}
+
+.warband-picker svg {
+    position: absolute;
+    right: 0.25rem;
+    width: 0.8rem;
+    height: 0.8rem;
+    pointer-events: none;
+}
+
+@supports (appearance: base-select) and selector(::picker(select)) {
+    .warband-picker select,
+    .warband-picker select::picker(select) {
+        appearance: base-select;
+    }
+
+    .warband-picker select {
+        justify-content: center;
+    }
+
+    .warband-picker select::picker-icon {
+        display: none;
+    }
+
+    .warband-picker select:open + svg {
+        rotate: 180deg;
+    }
+
+    .warband-picker select::picker(select) {
+        position-area: block-end span-all;
+        justify-self: anchor-center;
+        min-inline-size: 9rem;
+        margin-block: 0.3rem;
+        padding: 0.25rem;
+        border: 1px solid rgba(140, 198, 255, 0.23);
+        border-radius: 10px;
+        background: #101629;
+        color: #eaeef6;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .warband-picker option {
+        min-height: 2rem;
+        justify-content: space-between;
+        gap: 0.6rem;
+        padding: 0.4rem 0.65rem;
+        border-radius: 6px;
+        background: transparent;
+        color: inherit;
+        letter-spacing: 0.06em;
+        cursor: pointer;
+    }
+
+    .warband-picker option::checkmark {
+        order: 1;
+        color: #8cc6ff;
+    }
+
+    .warband-picker option:checked {
+        background: rgba(121, 184, 255, 0.12);
+        color: #b7dcff;
+    }
+
+    .warband-picker option:is(:hover, :focus-visible) {
+        background: rgba(121, 184, 255, 0.2);
+        color: #f5f8ff;
+    }
+}
+
+.warband-scroll {
+    max-height: 26rem;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #394665 transparent;
+}
+
+.warband-table {
+    width: 100%;
+    table-layout: fixed;
+    border-spacing: 0;
+    font-size: 13px;
+    line-height: 1.2;
+}
+
+.warband-stat-column {
+    width: 5.5rem;
+}
+
+.warband-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    background: #141a2d;
+    color: rgba(225, 231, 242, 0.78);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.warband-table thead th:first-child {
+    padding-left: 14px;
+    text-align: left;
+}
+
+.warband-table thead button {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: 3px;
+    width: 100%;
+    min-height: 33px;
+    padding: 0 13px 0 4px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+}
+
+.warband-table thead th[aria-sort] button,
+.warband-table thead button:hover {
+    background: rgba(121, 184, 255, 0.12);
+    color: #b7dcff;
+}
+
+.warband-table thead button:hover,
+.warband-table thead button:active {
+    transform: none;
+    box-shadow: none;
+}
+
+.warband-table thead button svg {
+    flex: none;
+    width: 12px;
+    height: 12px;
+}
+
+.warband-picker select:focus-visible,
+.warband-scroll:focus-visible,
+.warband-character-link:focus-visible,
+.warband-table button:focus-visible {
+    outline: 2px solid #8cc6ff;
+    outline-offset: -2px;
+}
+
+.warband-table tbody tr {
+    position: relative;
+}
+
+.warband-table tbody tr:hover,
+.warband-table tbody tr:focus-within {
+    background: rgba(121, 184, 255, 0.06);
+}
+
+.warband-table tbody th,
+.warband-table tbody td {
+    height: 44px;
+    padding: 5px 13px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.warband-table tbody tr:last-child > * {
+    border-bottom: 0;
+}
+
+.warband-table tbody th {
+    padding-left: 14px;
+    font-weight: 600;
+    text-align: left;
+}
+
+.warband-character {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.warband-character-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.warband-character-link::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+}
+
+.warband-character-link:hover span,
+.warband-character-link:focus-visible span {
+    color: #b7dcff;
+    text-decoration: underline;
+}
+
+.warband-class-icon {
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 6px;
+    background: #141a2d;
+    object-fit: cover;
+    box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.08),
+        0 2px 8px rgba(0, 0, 0, 0.38);
+}
+
+.warband-character span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.warband-table tbody td {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.warband-xp {
+    color: #ffe175;
+    font-weight: 700;
+}
+
+.warband-rating {
+    color: #dff4ff;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+@media (max-width: 600px) {
+    .warband {
+        padding: 0.9rem;
+        border-radius: 18px;
+    }
+
+    .warband-title {
+        font-size: 1.18rem;
+    }
+
+    .warband-picker select {
+        font-size: 0.74rem;
+    }
+
+    .warband-stat-column {
+        width: 4.5rem;
+    }
+
+    .warband-table thead th:first-child,
+    .warband-table tbody th {
+        padding-left: 8px;
+    }
+
+    .warband-table thead button,
+    .warband-table tbody td {
+        padding-right: 8px;
+    }
+
+    .warband-character {
+        gap: 0.5rem;
+    }
+
+    .warband-class-icon {
+        width: 1.75rem;
+        height: 1.75rem;
+    }
+}
