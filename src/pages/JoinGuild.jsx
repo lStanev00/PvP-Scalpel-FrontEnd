@@ -169,7 +169,7 @@ export default function JoinGuild() {
 
                         <div className={Style.heroActions}>
                             <a
-                                href="https://discord.gg/4E83N87DmM"
+                                href="https://discord.gg/2h45zpyJdb"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className={`${Style.button} ${Style.discordButton}`}>
