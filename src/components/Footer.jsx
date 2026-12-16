@@ -19,7 +19,7 @@ export default function Footer({Style}) {
                     <a href="/roster">Members</a>
                     <a href="/posts">Community</a>
                     <a
-                        href="https://discord.gg/devdT4nVgb"
+                        href="https://discord.gg/2h45zpyJdb"
                         target="_blank"
                         rel="noopener noreferrer">
                         Discord
