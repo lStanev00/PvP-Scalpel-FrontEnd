@@ -199,8 +199,9 @@ export default function Warband() {
             </div>
 
             {warband.isUpdateing && (
-                <p className="warband-status" role="status">
-                    This warband is still updateing, some characters can be missing.
+                <p className="warband-status" role="status" style={{textAlign: "center"}}>
+                    <br />
+                    This warband is still updating, some characters can be missing.
                 </p>
             )}
         </section>
