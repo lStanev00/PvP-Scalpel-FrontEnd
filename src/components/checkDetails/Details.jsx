@@ -112,7 +112,7 @@ export function Details() {
                         <AchevementsSection />
                     </section>
 
-                    <Warband></Warband>
+                    <Warband />
 
                     {/* Section talets, stats, armory  */}
                     <section className={Style["armoryLayout"]}>
