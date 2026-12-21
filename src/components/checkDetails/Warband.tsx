@@ -109,10 +109,16 @@ export default function Warband() {
                     <select
                         aria-label="PvP bracket"
                         value={bracket}
-                        onChange={event => setSelection({ location, bracket: event.currentTarget.value as Bracket })}
-                    >
-                        {brackets.map(value => (
-                            <option key={value} value={value}>{value.toUpperCase()}</option>
+                        onChange={(event) =>
+                            setSelection({
+                                location,
+                                bracket: event.currentTarget.value as Bracket,
+                            })
+                        }>
+                        {brackets.map((value) => (
+                            <option key={value} value={value}>
+                                {value.toUpperCase()}
+                            </option>
                         ))}
                     </select>
                     <FiChevronDown aria-hidden="true" />
@@ -128,56 +134,75 @@ export default function Warband() {
                     <thead>
                         <tr>
                             <th scope="col">Character</th>
-                            <th scope="col" aria-sort={sortColumn === "xp" ? "descending" : undefined}>
+                            <th
+                                scope="col"
+                                aria-sort={sortColumn === "xp" ? "descending" : undefined}>
                                 <button type="button" onClick={() => setSortColumn("xp")}>
                                     XP{sortColumn === "xp" && <FiChevronDown aria-hidden="true" />}
                                 </button>
                             </th>
-                            <th scope="col" aria-sort={sortColumn === "rating" ? "descending" : undefined}>
+                            <th
+                                scope="col"
+                                aria-sort={sortColumn === "rating" ? "descending" : undefined}>
                                 <button type="button" onClick={() => setSortColumn("rating")}>
-                                    Rating{sortColumn === "rating" && <FiChevronDown aria-hidden="true" />}
+                                    Rating
+                                    {sortColumn === "rating" && (
+                                        <FiChevronDown aria-hidden="true" />
+                                    )}
                                 </button>
                             </th>
                         </tr>
                     </thead>
                     <tbody>
-                        {rows.map(({ id, name, profilePath, classImage, className, rating, xp }) => {
-                            const identity = (
-                                <>
-                                    <img
-                                        className="warband-class-icon"
-                                        src={classImage}
-                                        alt={className ?? ""}
-                                        loading="lazy"
-                                        onError={({ currentTarget: image }) => {
-                                            if (image.getAttribute("src") !== fallbackClassImage) {
-                                                image.src = fallbackClassImage;
-                                            }
-                                        }}
-                                    />
-                                    <span>{name}</span>
-                                </>
-                            );
+                        {rows.map(
+                            ({ id, name, profilePath, classImage, className, rating, xp }) => {
+                                const identity = (
+                                    <>
+                                        <img
+                                            className="warband-class-icon"
+                                            src={classImage}
+                                            alt={className ?? ""}
+                                            loading="lazy"
+                                            onError={({ currentTarget: image }) => {
+                                                if (
+                                                    image.getAttribute("src") !== fallbackClassImage
+                                                ) {
+                                                    image.src = fallbackClassImage;
+                                                }
+                                            }}
+                                        />
+                                        <span>{name}</span>
+                                    </>
+                                );
 
-                            return (
-                                <tr key={id}>
-                                    <th scope="row" title={name}>
-                                        {profilePath ? (
-                                            <Link className="warband-character warband-character-link" to={profilePath}>
-                                                {identity}
-                                            </Link>
-                                        ) : (
-                                            <div className="warband-character">{identity}</div>
-                                        )}
-                                    </th>
-                                    <td className="warband-xp">{xp}</td>
-                                    <td className="warband-rating">{rating}</td>
-                                </tr>
-                            );
-                        })}
+                                return (
+                                    <tr key={id}>
+                                        <th scope="row" title={name}>
+                                            {profilePath ? (
+                                                <Link
+                                                    className="warband-character warband-character-link"
+                                                    to={profilePath}>
+                                                    {identity}
+                                                </Link>
+                                            ) : (
+                                                <div className="warband-character">{identity}</div>
+                                            )}
+                                        </th>
+                                        <td className="warband-xp">{xp}</td>
+                                        <td className="warband-rating">{rating}</td>
+                                    </tr>
+                                );
+                            },
+                        )}
                     </tbody>
                 </table>
             </div>
+
+            {warband.isUpdateing && (
+                <p className="warband-status" role="status">
+                    This warband is still updateing, some characters can be missing.
+                </p>
+            )}
         </section>
     );
 }
