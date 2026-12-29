@@ -21,6 +21,9 @@ export type VideoDetailsFormState = {
 
 type VideoDetailsProviderProps = {
     children: ReactNode;
+    initialDetails?: (Partial<Omit<VideoDetailsFormState, "bracket">> & {
+        bracket?: string | number;
+    }) | null;
 };
 
 type VideoDetailsContextValue = VideoDetailsFormState & {
@@ -44,13 +47,19 @@ const DEFAULT_VIDEO_DETAILS: VideoDetailsFormState = {
 
 export const VideoDetailsContext = createContext<VideoDetailsContextValue | null>(null);
 
-export function VideoDetailsProvider({ children }: VideoDetailsProviderProps) {
-    const [title, setTitle] = useState(DEFAULT_VIDEO_DETAILS.title);
-    const [description, setDescription] = useState(DEFAULT_VIDEO_DETAILS.description);
-    const [bracket, setBracket] = useState(DEFAULT_VIDEO_DETAILS.bracket);
-    const [isPrivate, setIsPrivate] = useState(DEFAULT_VIDEO_DETAILS.isPrivate);
+export function VideoDetailsProvider({ children, initialDetails }: VideoDetailsProviderProps) {
+    const [title, setTitle] = useState(initialDetails?.title ?? DEFAULT_VIDEO_DETAILS.title);
+    const [description, setDescription] = useState(
+        initialDetails?.description ?? DEFAULT_VIDEO_DETAILS.description,
+    );
+    const [bracket, setBracket] = useState(
+        String(initialDetails?.bracket ?? DEFAULT_VIDEO_DETAILS.bracket),
+    );
+    const [isPrivate, setIsPrivate] = useState(
+        initialDetails?.isPrivate ?? DEFAULT_VIDEO_DETAILS.isPrivate,
+    );
     const [characters, setCharacters] = useState<VideoDetailsCharacterId[]>(
-        DEFAULT_VIDEO_DETAILS.characters,
+        initialDetails?.characters ?? DEFAULT_VIDEO_DETAILS.characters,
     );
 
     const addCharacter = useCallback((characterId: VideoDetailsCharacterId) => {

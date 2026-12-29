@@ -1,10 +1,9 @@
-import { useCallback, useContext, useEffect, useId, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { FiArrowRight, FiCheck, FiUploadCloud } from "react-icons/fi";
 
 import Style from "./VideoInput.module.css";
 import { useMediaUploadContext } from "../MediaUploadContext.js";
 import VideoPlayer from "../../VideoPlayer/VideoPlayer.jsx";
-import { UserContext } from "../../../hooks/ContextVariables.jsx";
 import { MAX_MEDIA_BYTES } from "./videoSlicer.js";
 
 const ACCEPTED_VIDEO_TYPES = ["video/mp4", "video/webm", "video/ogg"];
@@ -37,23 +36,25 @@ function formatFileSize(bytes) {
 export default function VideoInput({ videoInputRef, setStage }) {
     const inputId = useId();
     const [isDragging, setIsDragging] = useState(false);
-    const { videoFile, setVideoFile, isVideoLocked, setIsVideoLocked, userMedia } = useMediaUploadContext();
+    const {
+        videoFile,
+        setVideoFile,
+        isVideoLocked,
+        setIsVideoLocked,
+        userMedia,
+        setMediaMetaDoc,
+    } = useMediaUploadContext();
     const [errorMessage, setErrorMessage] = useState("");
-    const { httpFetch } = useContext(UserContext);
-    const [unfinishedMedia, setUnfinishedMedia] = useState(null);
+    const unfinishedMedia = Array.isArray(userMedia)
+        ? userMedia.filter((item) => item?.type === "video" && item.state === "await_data" && item._id)
+        : [];
 
-
-    const goToStage = useCallback(
-        (nextStage) => {
-            setStage((currentStage) => {
-                const resolvedStage =
-                    typeof nextStage === "function" ? nextStage(currentStage) : nextStage;
-
-                return resolvedStage === 1 ? 1 : 0;
-            });
-        },
-        [setStage],
-    );
+    function resumeUpload(media) {
+        setVideoFile(null);
+        setIsVideoLocked(true);
+        setMediaMetaDoc(media);
+        setStage(2);
+    }
 
     const setInputFile = useCallback(
         (file) => {
@@ -176,30 +177,6 @@ export default function VideoInput({ videoInputRef, setStage }) {
     }, [videoFile]);
 
     useEffect(() => {
-        if (!userMedia || userMedia.length === 0) return
-        const needFinish = userMedia.filter(mediaItem => {
-            if (mediaItem.state === "await_data") return true;
-
-            return false
-        })
-        console.info(needFinish);
-        setUnfinishedMedia(needFinish);
-    }, [userMedia]);
-
-    const RenderUnfinishedMedia = useCallback(() => {
-        if (!unfinishedMedia) return null;
-
-
-        return <>
-            {Array.isArray(unfinishedMedia) && unfinishedMedia.map(item => {
-                return (<p>{item._id}</p>)
-            })}
-        </>
-
-
-    }, unfinishedMedia)
-
-    useEffect(() => {
         return () => {
             if (videoPreviewUrl) {
                 URL.revokeObjectURL(videoPreviewUrl);
@@ -211,7 +188,36 @@ export default function VideoInput({ videoInputRef, setStage }) {
         <>
             {videoPreviewUrl && <VideoPlayer src={videoPreviewUrl} title="test" />}
 
-            {unfinishedMedia && RenderUnfinishedMedia()}
+            {unfinishedMedia.length > 0 && (
+                <section className={Style.resumeSection} aria-labelledby="unfinished-uploads">
+                    <h2 id="unfinished-uploads">Finish your uploads</h2>
+                    {unfinishedMedia.map((media) => {
+                        const name = media.manifest?.originalName || media.title || "Untitled video";
+                        const size = formatFileSize(media.manifest?.totalBytes);
+                        return (
+                            <div key={media._id} className={Style.selectedSummary}>
+                                <span className={Style.selectedMark} aria-hidden="true">
+                                    <FiCheck />
+                                </span>
+                                <div className={Style.selectedDetails}>
+                                    <strong className={Style.selectedName} title={name}>{name}</strong>
+                                    <span className={Style.selectedMeta}>
+                                        {size && size + " - "}Uploaded and ready for details
+                                    </span>
+                                </div>
+                                <button
+                                    type="button"
+                                    className={Style.selectedAction}
+                                    aria-label={`Resume upload for ${name}`}
+                                    onClick={() => resumeUpload(media)}>
+                                    Resume upload
+                                    <FiArrowRight aria-hidden="true" />
+                                </button>
+                            </div>
+                        );
+                    })}
+                </section>
+            )}
 
             <section
                 className={[Style.uploadSection, videoFile ? Style.uploadSectionSelected : ""]
@@ -292,16 +298,10 @@ export default function VideoInput({ videoInputRef, setStage }) {
                 ]
                     .filter(Boolean)
                     .join(" ")}
-                onClick={async () =>
-                {
-                    const res = await  
-                    goToStage((now) => {
-                        setIsVideoLocked(true);
-                        const newVal = now + 1;
-                        return newVal;
-                    })
-                }
-                }
+                onClick={() => {
+                    setIsVideoLocked(true);
+                    setStage(1);
+                }}
                 disabled={!videoFile}
                 title={videoFile ? undefined : "Select video first"}
                 aria-label={videoFile ? "Next" : "Select video first"}>

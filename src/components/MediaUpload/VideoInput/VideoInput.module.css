@@ -1,3 +1,41 @@
+.resumeSection {
+    display: grid;
+    gap: 0.75rem;
+    min-width: 0;
+    width: min(100%, 56rem);
+    margin: 0 auto;
+}
+
+.resumeSection h2 {
+    margin: 0;
+    font-size: 1.1rem;
+    color: #eff5ff;
+}
+
+.resumeSection .selectedSummary {
+    min-width: 0;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+}
+
+.resumeSection .selectedAction {
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    color: #75f6d4;
+    cursor: pointer;
+}
+
+.resumeSection .selectedAction:hover,
+.resumeSection .selectedAction:focus-visible {
+    border-color: #20c997;
+    background: rgba(32, 201, 151, 0.12);
+}
+
+.resumeSection .selectedAction:focus-visible {
+    outline: 2px solid #20c997;
+    outline-offset: 3px;
+}
+
 .uploadSection {
     display: grid;
     place-items: center;

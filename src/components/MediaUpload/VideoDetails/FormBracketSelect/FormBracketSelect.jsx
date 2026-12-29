@@ -13,7 +13,7 @@ function readCachedBrackets() {
 }
 
 export default function FormBracketSelect({ error, ariaDescribedBy }) {
-    const { setBracket } = useVideoDetailsContext();
+    const { bracket, setBracket } = useVideoDetailsContext();
     const [brackets, setBrackets] = useState(readCachedBrackets);
     const sortedBrackets = useMemo(() => {
         const unknownBracket = brackets.find((bracket) => bracket?._id === 0);
@@ -26,9 +26,6 @@ export default function FormBracketSelect({ error, ariaDescribedBy }) {
                     String(left?.name || "").localeCompare(String(right?.name || ""))
                 );
             });
-
-        // initial set of the bracket
-        setBracket("0");
 
         return unknownBracket ? [unknownBracket, ...remainingBrackets] : remainingBrackets;
     }, [brackets]);
@@ -53,7 +50,7 @@ export default function FormBracketSelect({ error, ariaDescribedBy }) {
             <select
                 id="media-video-bracket"
                 name="bracket"
-                defaultValue="0"
+                value={bracket}
                 aria-invalid={Boolean(error)}
                 aria-describedby={ariaDescribedBy}
                 onChange={(e) => setBracket(e.target.value.toString())}>
