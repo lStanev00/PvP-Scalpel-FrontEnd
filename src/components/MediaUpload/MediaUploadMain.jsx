@@ -9,13 +9,13 @@ import { VideoDetailsProvider } from "./VideoDetails/VideoDetailsProvider.js";
 import VideoFinnalize from "./VideoFinnalize/VideoFinnalize.jsx";
 
 export default function MediaUploadMain() {
-    const { videoInputRef } = useMediaUploadContext();
+    const { videoInputRef, mediaMetaDocRef } = useMediaUploadContext();
     const [activeStage, setStage] = useState(0);
 
     const stages = [
         [
             () => <VideoInput videoInputRef={videoInputRef} setStage={setStage} />,
-            "Select a file first. Details and publishing settings come after the file is ready.",
+            "Select a new video or resume an upload to finish adding details.",
         ],
         [
             () => <VideoUpload setStage={setStage} />,
@@ -23,7 +23,7 @@ export default function MediaUploadMain() {
         ],
         [
             () => (
-                <VideoDetailsProvider>
+                <VideoDetailsProvider initialDetails={mediaMetaDocRef.current}>
                     <VideoDetails setStage={setStage} />
                 </VideoDetailsProvider>
             ),

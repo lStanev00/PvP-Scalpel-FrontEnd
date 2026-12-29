@@ -34,7 +34,9 @@ function validateVideoDetails({ title, description, bracket }) {
 export default function VideoDetails({ setStage }) {
     const { title, description, bracket, isPrivate, setIsPrivate, setTitle, setDescription, characters } =
         useVideoDetailsContext();
-    const {mediaMetaDocRef, mergeMediaMetaDoc } = useMediaUploadContext();
+    const { mediaMetaDocRef, mergeMediaMetaDoc } = useMediaUploadContext();
+    const [saveError, setSaveError] = useState("");
+    const [isSaving, setIsSaving] = useState(false);
     const [errors, setErrors] = useState({});
     const [hasSubmitted, setHasSubmitted] = useState(false);
     const { httpFetch } = useContext(UserContext);
@@ -48,57 +50,46 @@ export default function VideoDetails({ setStage }) {
         return validateVideoDetails({ title, description, bracket });
     }, [bracket, description, title]);
 
-    const onContinue = useCallback( async () => {
+    async function onContinue(event) {
+        event.preventDefault();
+        if (isSaving) return;
+
         const nextErrors = runValidation();
         setHasSubmitted(true);
         setErrors(nextErrors);
-        
-        if (Object.keys(nextErrors).length > 0) return; // check if errors exist before making an request;
+        setSaveError("");
+        if (Object.keys(nextErrors).length > 0) return;
 
-        try {
-
-            const exportBody = JSON.stringify({
-                _id: mediaMetaDocRef.current._id,
-                title,
-                description,
-                bracket,
-                characters,
-                isPrivate,
-            })
-
-
-            const req = await httpFetch("/media" , {
-                method: "PATCH",
-                body: exportBody
-            });
-
-            if(req.status === 200) {
-                const {data} = req;
-
-                mergeMediaMetaDoc(data);
-
-                console.info(data);
-                console.info(mediaMetaDocRef.current);
-                setStage(3);
-
-            }
-
-        } catch (error) {
-            
+        const mediaId = mediaMetaDocRef.current?._id;
+        if (!mediaId) {
+            setSaveError("Reopen the upload page to select your uploaded video.");
+            return;
         }
 
-    }, [
-        bracket,
-        characters,
-        description,
-        httpFetch,
-        isPrivate,
-        mediaMetaDocRef,
-        mergeMediaMetaDoc,
-        runValidation,
-        setStage,
-        title,
-    ]);
+        setIsSaving(true);
+        try {
+            const { status, data } = await httpFetch("/media", {
+                method: "PATCH",
+                body: JSON.stringify({ _id: mediaId, title, description, bracket, characters, isPrivate }),
+            });
+
+            if (status !== 200 || data?._id !== mediaId) {
+                setSaveError(data?.message || "Could not save video details. Please try again.");
+                return;
+            }
+            if (data.state !== "await_data") {
+                setSaveError("This video is no longer waiting for details. Refresh to see your uploads.");
+                return;
+            }
+
+            mergeMediaMetaDoc(data);
+            setStage(3);
+        } catch {
+            setSaveError("Could not save video details. Please try again.");
+        } finally {
+            setIsSaving(false);
+        }
+    }
 
     useEffect(() => {
         if (!hasSubmitted) return;
@@ -106,7 +97,7 @@ export default function VideoDetails({ setStage }) {
     }, [hasSubmitted, runValidation]);
 
     return (
-        <form className={Style.detailsForm} aria-labelledby="media-details-title">
+        <form className={Style.detailsForm} aria-labelledby="media-upload-title" onSubmit={onContinue}>
             <div className={Style.fieldGrid}>
                 <div className={Style.field}>
                     <label htmlFor="media-video-title">Title</label>
@@ -174,11 +165,12 @@ export default function VideoDetails({ setStage }) {
                     </span>
                 </label>
 
-                <button type="button" className={Style.continueButton} onClick={onContinue}>
-                    <span>Continue</span>
+                <button type="submit" className={Style.continueButton} disabled={isSaving}>
+                    <span>{isSaving ? "Saving..." : "Continue"}</span>
                     <FiChevronRight aria-hidden="true" />
                 </button>
             </div>
+            {saveError && <p className={Style.fieldError} role="alert">{saveError}</p>}
         </form>
     );
 }

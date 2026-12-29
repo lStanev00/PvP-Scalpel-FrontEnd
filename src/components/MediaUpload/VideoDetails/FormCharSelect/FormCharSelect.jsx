@@ -244,20 +244,25 @@ export default function FormCharSelect() {
                 )}
             </div>
 
-            {selectedCharacterEntries.length > 0 && (
+            {characters.length > 0 && (
                 <ul className={Style.selectedCharacters} aria-label="Selected characters">
-                    {selectedCharacterEntries.map((entry) => {
-                        const characterId = getCharacterId(entry);
-                        const label = getCharacterLabel(entry);
+                    {characters.map((characterId) => {
+                        const entry = selectedCharacterEntries.find((item) => getCharacterId(item) === characterId);
+                        // Saved uploads contain character IDs without search result details.
+                        const label = entry
+                            ? getCharacterLabel(entry)
+                            : { name: "Saved character", realm: String(characterId), server: "" };
 
                         return (
                             <li key={characterId} className={Style.characterChip}>
                                 <input type="hidden" name="characters" value={characterId} />
-                                <img
-                                    className={Style.characterIcon}
-                                    src={getClassIconMedia(normalizeSearchEntry(entry)?.char)}
-                                    alt={(entry?.char?.class?.name || "Unknown") + " class icon"}
-                                />
+                                {entry && (
+                                    <img
+                                        className={Style.characterIcon}
+                                        src={getClassIconMedia(normalizeSearchEntry(entry)?.char)}
+                                        alt={(entry?.char?.class?.name || "Unknown") + " class icon"}
+                                    />
+                                )}
                                 <span>
                                     <strong>{label.name}</strong>
                                     <small>
@@ -269,7 +274,7 @@ export default function FormCharSelect() {
                                     type="button"
                                     className={Style.removeCharacter}
                                     onClick={() => handleCharacterRemove(characterId)}
-                                    aria-label={"Remove " + label.name}>
+                                    aria-label={"Remove " + label.name + " " + label.realm}>
                                     <FiX aria-hidden="true" />
                                 </button>
                             </li>

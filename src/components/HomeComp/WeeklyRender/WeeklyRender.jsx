@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import Style from "./WeeklyRender.module.css";
-import { publicAssetUrl } from "../../../helpers/assets.js";
+import CharacterBanner from "../CharacterBanner.js";
 
 export default function WeeklyRender({ weeklyData }) {
     const navigate = useNavigate();
@@ -69,10 +69,6 @@ export default function WeeklyRender({ weeklyData }) {
                     if (parts.length < 3) return null;
 
                     const urlPart = [parts[2], parts[1], parts[0]].join("/");
-                    const banner =
-                        top.media.banner ? top.media.banner : top?.media?.avatar || publicAssetUrl("item_fallback.png");
-                    const specMedia =
-                        top?.activeSpec?.media || publicAssetUrl("item_fallback.png");
 
                     return (
                         <article
@@ -81,17 +77,7 @@ export default function WeeklyRender({ weeklyData }) {
                             onClick={() => navigate(`/check/${urlPart}`)}
                         >
                             <header className={Style.cardHead}>{mapTitle[key]}</header>
-                            <div
-                                className={Style.banner}
-                                style={{ backgroundImage: `url(${banner})` }}
-                            >
-                                <img
-                                    className={Style.spec}
-                                    src={specMedia}
-                                    alt={top?.activeSpec?.name || "Spec"}
-                                    loading="lazy"
-                                />
-                            </div>
+                            <CharacterBanner player={top} />
                             <div className={Style.info}>
                                 <strong className={Style.name}>{top?.name || "Unknown"}</strong>
                                 <span className={Style.meta}>

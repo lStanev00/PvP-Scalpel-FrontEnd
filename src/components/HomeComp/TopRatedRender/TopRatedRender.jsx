@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import CharacterBanner from "../CharacterBanner.js";
 import Style from "../WeeklyRender/WeeklyRender.module.css";
 
 export default function TopRatedRender({ topData }) {
@@ -35,20 +36,11 @@ export default function TopRatedRender({ topData }) {
                             <header className={Style.cardHead}>
                                 {mapTitle[bracket]}
                             </header>
-                            <div
-                                className={Style.banner}
-                                style={{ backgroundImage: `url(${player.media.banner ? player.media?.banner : player?.media?.avatar})` }}
-                            >
-                                <img
-                                    className={Style.spec}
-                                    src={player.activeSpec.media}
-                                    alt={player.activeSpec.name}
-                                />
-                            </div>
+                            <CharacterBanner player={player} />
                             <div className={Style.info}>
                                 <strong className={Style.name}>{player.name}</strong>
                                 <span className={Style.meta}>
-                                    {player.activeSpec.name} {player.class.name}
+                                    {player.activeSpec?.name} {player.class?.name}
                                 </span>
                                 <span className={Style.gain}>
                                     {player.rating &&

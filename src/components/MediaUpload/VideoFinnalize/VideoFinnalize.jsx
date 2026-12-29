@@ -164,8 +164,10 @@ export default function VideoFinnalize() {
                 {previewUrl ? (
                     <VideoPlayer src={previewUrl} title={title || "Final video preview"} />
                 ) : (
-                    <div className={Style.missingPreview} role="status">
-                        We can’t show the preview right now, but your uploaded video is still available.
+                    <div className={Style.uploadedFile}>
+                        <FiCheckCircle aria-hidden="true" />
+                        <strong>{mediaDocument.manifest?.originalName || "Video uploaded"}</strong>
+                        <span>Your file is uploaded. You can finalize without a local preview.</span>
                     </div>
                 )}
             </div>
