@@ -1,8 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import Style from "../../Styles/modular/SeasonalPagination.module.css";
-import { AchievementDiv } from "./Achievements.jsx";
-import { FaChevronDown, FaChevronUp } from "react-icons/fa";
-import { v4 as uuidv4 } from "uuid";
+import AchievementMatrix from "./AchievementMatrix.tsx";
+import { LuChevronDown, LuTrophy } from "react-icons/lu";
 
 function cleanTooltipDescription(description) {
     if (!description) return "";
@@ -71,38 +70,31 @@ function buildPrefixSummary(seasonalAchievesMap) {
 }
 
 export default function SeasonalPagination({ seasonalAchievesMap }) {
-    const collapseTimerRef = useRef(null);
-    const expandFrameRef = useRef(null);
+    const historyId = useId();
     const renderedSections = useMemo(
         () =>
-            seasonalAchievesMap
-                ? Array.from(seasonalAchievesMap).filter(([key]) => key !== "noSeason")
-                : [],
+            Array.from(seasonalAchievesMap ?? [])
+                .filter(([name]) => name !== "noSeason")
+                .map(([name, seasons]) => {
+                    const groups = Object.entries(seasons).sort(([a], [b]) => Number(b) - Number(a));
+                    return {
+                        name: name || "Legacy",
+                        groups,
+                        total: groups.reduce((sum, [, items]) => sum + items.length, 0),
+                    };
+                }),
         [seasonalAchievesMap],
     );
-    const [showAllAchievements, setShowAllAchievements] = useState(false);
-    const [isClosingAchievements, setIsClosingAchievements] = useState(false);
-    const [isExpandedContentVisible, setIsExpandedContentVisible] = useState(false);
-    const [expandedSections, setExpandedSections] = useState(() => {
-        const defaultOpen = new Set(renderedSections.slice(0, 2).map(([key]) => key));
-        return defaultOpen;
-    });
+    // Mount the full list on first use and keep it available for the closing animation.
+    const [historyState, setHistoryState] = useState("unopened");
+    const showAllAchievements = historyState === "open";
+    const [expandedSections, setExpandedSections] = useState(
+        () => new Set(renderedSections.slice(0, 2).map(({ name }) => name)),
+    );
 
-    useEffect(() => {
-        return () => {
-            if (collapseTimerRef.current) {
-                clearTimeout(collapseTimerRef.current);
-            }
-            if (expandFrameRef.current) {
-                cancelAnimationFrame(expandFrameRef.current);
-            }
-        };
-    }, []);
-
-    if (!seasonalAchievesMap || seasonalAchievesMap.size === 0) return null;
+    if (!renderedSections.length) return null;
 
     const prefixSummary = buildPrefixSummary(seasonalAchievesMap);
-    const shouldRenderExpandedContent = showAllAchievements || isClosingAchievements;
 
     const toggleSection = (sectionName) => {
         setExpandedSections((current) => {
@@ -116,200 +108,110 @@ export default function SeasonalPagination({ seasonalAchievesMap }) {
         });
     };
 
-    const handleExpandAchievements = () => {
-        if (collapseTimerRef.current) {
-            clearTimeout(collapseTimerRef.current);
-        }
-        if (expandFrameRef.current) {
-            cancelAnimationFrame(expandFrameRef.current);
-        }
-
-        setIsClosingAchievements(false);
-        setIsExpandedContentVisible(false);
-        setShowAllAchievements(true);
-        expandFrameRef.current = requestAnimationFrame(() => {
-            expandFrameRef.current = requestAnimationFrame(() => {
-                setIsExpandedContentVisible(true);
-                expandFrameRef.current = null;
-            });
-        });
-    };
-
-    const handleCollapseAchievements = () => {
-        if (collapseTimerRef.current) {
-            clearTimeout(collapseTimerRef.current);
-        }
-        if (expandFrameRef.current) {
-            cancelAnimationFrame(expandFrameRef.current);
-            expandFrameRef.current = null;
-        }
-
-        setIsExpandedContentVisible(false);
-        setIsClosingAchievements(true);
-        setShowAllAchievements(false);
-        collapseTimerRef.current = setTimeout(() => {
-            setIsClosingAchievements(false);
-            collapseTimerRef.current = null;
-        }, 560);
-    };
-
     return (
-        <section className={Style.seasonalAchContainer}>
-            {seasonalAchievesMap.size !== 0 && (
-                <div className={Style.seasonalCompactAches}>
-                    <div className={Style.headerRow}>
-                        <div className={Style.titleBlock}>
-                            <h1>Achievements</h1>
-                            <p>Compact seasonal PvP history</p>
-                        </div>
+        <>
+            <section className={Style.seasonalCompactAches} aria-label="Achievements">
+                <div className={Style.headerRow}>
+                    <div className={Style.titleBlock}>
+                        <h2>Achievements</h2>
+                        <p>Compact seasonal PvP history</p>
                     </div>
-
-                    {prefixSummary.length > 0 && (
-                        <div className={Style.summaryBadges}>
-                            {prefixSummary.map((item) => (
-                                <article
-                                    key={item.label}
-                                    className={Style.summaryBadge}
-                                    tabIndex={0}>
-                                    <div className={Style.summaryDivider} aria-hidden="true" />
-                                    <div className={Style.summaryRow}>
-                                        <div className={Style.summaryIconColumn}>
-                                            <img
-                                                src={item.media}
-                                                alt={`${item.label} achievement icon`}
-                                            />
-                                            <span>{`x${item.count}`}</span>
-                                        </div>
-                                        <div className={Style.summaryTextColumn}>
-                                            <strong>{item.label}</strong>
-                                            {item.description && (
-                                                <p className={Style.summaryDescription}>
-                                                    {item.description}
-                                                </p>
-                                            )}
-                                        </div>
-                                    </div>
-                                    <div className={Style.summaryTooltip}>
-                                        <div className={Style.tooltipRows}>
-                                            {item.expansions.map((expansion) => (
-                                                <div
-                                                    key={`${item.label}-${expansion.name}`}
-                                                    className={Style.tooltipRow}>
-                                                    <strong>{expansion.name}</strong>
-                                                    <span>
-                                                        {expansion.seasons.length > 0
-                                                            ? `Season${
-                                                                  expansion.seasons.length > 1
-                                                                      ? "s"
-                                                                      : ""
-                                                              } ${expansion.seasons.join(", ")}`
-                                                            : "PvP season"}
-                                                    </span>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-                                </article>
-                            ))}
-                        </div>
-                    )}
-
-                    {shouldRenderExpandedContent && (
-                        <div
-                            className={`${Style.expandedContentShell} ${
-                                isExpandedContentVisible
-                                    ? Style.expandedContentOpen
-                                    : Style.expandedContentClosing
-                            }`}>
-                            <div className={Style.inlineToggleRow}>
-                                <button
-                                    type="button"
-                                    className={`${Style.moduleToggle} ${Style.inlineToggle}`}
-                                    onClick={handleCollapseAchievements}
-                                    aria-expanded={showAllAchievements}>
-                                    <span>Hide PvP Achievements</span>
-                                    <FaChevronUp size={12} />
-                                </button>
-                            </div>
-
-                            <div className={Style.pageContent}>
-                                {renderedSections.map(([key, value]) => {
-                                    const isExpanded = expandedSections.has(key);
-                                    return (
-                                        <section key={uuidv4()} className={Style.seasonalMain}>
-                                            <button
-                                                type="button"
-                                                className={Style.seasonHeader}
-                                                onClick={() => toggleSection(key)}
-                                                aria-expanded={isExpanded}>
-                                                <h2>{key}</h2>
-                                                <span className={Style.seasonHeaderIcon}>
-                                                    {isExpanded ? (
-                                                        <FaChevronUp size={12} />
-                                                    ) : (
-                                                        <FaChevronDown size={12} />
-                                                    )}
-                                                </span>
-                                            </button>
-                                            <div
-                                                className={`${Style.seasonalAchieves} ${
-                                                    isExpanded ? Style.expanded : Style.collapsed
-                                                }`}>
-                                                {value &&
-                                                    Object.entries(value).map(([, achList]) =>
-                                                        achList.map((ach) => {
-                                                            if (!ach.criteria) {
-                                                                <AchievementDiv
-                                                                    key={uuidv4()}
-                                                                    seasonal={true}
-                                                                    achData={ach}
-                                                                />;
-                                                            }
-
-                                                            try {
-                                                                return (
-                                                                    <AchievementDiv
-                                                                        key={(
-                                                                            ach._id ||
-                                                                            ach.criteria ||
-                                                                            ach.name
-                                                                        ).replace(/\s+/g, "-")}
-                                                                        seasonal={true}
-                                                                        achData={ach}
-                                                                    />
-                                                                );
-                                                            } catch {
-                                                                return (
-                                                                    <AchievementDiv
-                                                                        key={
-                                                                            ach._id || ach.criteria
-                                                                        }
-                                                                        seasonal={true}
-                                                                        achData={ach}
-                                                                    />
-                                                                );
-                                                            }
-                                                        }),
-                                                    )}
-                                            </div>
-                                        </section>
-                                    );
-                                })}
-                            </div>
-                        </div>
-                    )}
                 </div>
-            )}
-            {!shouldRenderExpandedContent && (
+
+                {prefixSummary.length > 0 && (
+                    <div className={Style.summaryBadges}>
+                        {prefixSummary.map((item) => (
+                            <article
+                                key={item.label}
+                                className={Style.summaryBadge}
+                                tabIndex={0}>
+                                <div className={Style.summaryDivider} aria-hidden="true" />
+                                <div className={Style.summaryRow}>
+                                    <div className={Style.summaryIconColumn}>
+                                        <img
+                                            src={item.media}
+                                            alt={`${item.label} achievement icon`}
+                                        />
+                                        <span>{`x${item.count}`}</span>
+                                    </div>
+                                    <div className={Style.summaryTextColumn}>
+                                        <strong>{item.label}</strong>
+                                        {item.description && (
+                                            <p className={Style.summaryDescription}>
+                                                {item.description}
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+                                <div className={Style.summaryTooltip}>
+                                    <div className={Style.tooltipRows}>
+                                        {item.expansions.map((expansion) => (
+                                            <div
+                                                key={`${item.label}-${expansion.name}`}
+                                                className={Style.tooltipRow}>
+                                                <strong>{expansion.name}</strong>
+                                                <span>
+                                                    {expansion.seasons.length > 0
+                                                        ? `Season${
+                                                              expansion.seasons.length > 1
+                                                                  ? "s"
+                                                                  : ""
+                                                          } ${expansion.seasons.join(", ")}`
+                                                        : "PvP season"}
+                                                </span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </article>
+                        ))}
+                    </div>
+                )}
+            </section>
+
+            <div className={Style.seasonalHistory}>
                 <button
                     type="button"
                     className={Style.moduleToggle}
-                    onClick={handleExpandAchievements}
+                    onClick={() => setHistoryState(showAllAchievements ? "closed" : "open")}
+                    aria-controls={historyId}
                     aria-expanded={showAllAchievements}>
-                    <span>Show all PvP Achievements</span>
-                    <FaChevronDown size={12} />
+                    <LuTrophy size={16} aria-hidden="true" />
+                    <span>{showAllAchievements ? "Hide" : "Show all"} PvP Achievements</span>
+                    <LuChevronDown className={Style.chevron} aria-hidden="true" />
                 </button>
-            )}
-        </section>
+
+                <div id={historyId} className={Style.disclosure} inert={!showAllAchievements}>
+                    <div className={Style.pageContent}>
+                        {historyState !== "unopened" &&
+                            renderedSections.map(({ name, groups, total }, index) => {
+                                const isExpanded = expandedSections.has(name);
+                                const sectionId = `${historyId}-${index}`;
+                                return (
+                                    <section key={name} className={Style.seasonalMain}>
+                                        <h3>
+                                            <button
+                                                type="button"
+                                                className={Style.seasonHeader}
+                                                onClick={() => toggleSection(name)}
+                                                aria-controls={sectionId}
+                                                aria-expanded={isExpanded}>
+                                                <span>{name}</span>
+                                                <span className={Style.achievementCount}>
+                                                    {total} {total === 1 ? "achievement" : "achievements"}
+                                                </span>
+                                                <LuChevronDown className={Style.chevron} aria-hidden="true" />
+                                            </button>
+                                        </h3>
+                                        <div id={sectionId} className={Style.disclosure} inert={!isExpanded}>
+                                            <AchievementMatrix name={name} groups={groups} />
+                                        </div>
+                                    </section>
+                                );
+                            })}
+                    </div>
+                </div>
+            </div>
+        </>
     );
 }

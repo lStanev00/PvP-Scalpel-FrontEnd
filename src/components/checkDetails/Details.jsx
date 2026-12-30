@@ -109,10 +109,11 @@ export function Details() {
                             data={data}
                             Style={Style}
                         />
-                        <AchevementsSection />
+                        <div className={Style.pvpOverview}>
+                            <AchevementsSection />
+                            <Warband />
+                        </div>
                     </section>
-
-                    <Warband />
 
                     {/* Section talets, stats, armory  */}
                     <section className={Style["armoryLayout"]}>
