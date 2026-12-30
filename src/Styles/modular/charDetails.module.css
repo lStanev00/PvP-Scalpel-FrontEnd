@@ -43,8 +43,9 @@
     font-family: var(--font-base);
 }
 
-/* Feed for ratings + achievements */
+/* Ratings, seasonal achievements and Warband */
 .statsFeed {
+    container: profile-stats / inline-size;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -52,18 +53,46 @@
     width: 100%;
 }
 
-/* .statsFeed > section {
-    background: none;
-    border: none;
-    box-shadow: none;
-    padding: 0;
-    animation: fadeRise 0.4s ease forwards;
-    display: flex;
-    flex-direction: column;
-    flex-wrap: wrap;
-    justify-content: center;
-    width: 100%;
-}  */
+.pvpOverview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem 1.5rem;
+    width: min(100%, 1040px);
+    margin-top: 1rem;
+}
+
+/* Match Armory's breakpoint and keep the cards stacked if the profile is narrower. */
+@media (width > 1250px) {
+    @container profile-stats (min-width: 66rem) {
+        .pvpOverview {
+            width: min(100%, 90rem);
+            grid-template-columns: minmax(0, 13fr) minmax(0, 7fr);
+        }
+
+        .pvpOverview > :only-child {
+            grid-column: 1 / -1;
+        }
+
+        .pvpOverview > :global(.warband):not(:only-child) {
+            grid-area: 1 / 2;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .pvpOverview :global(.warband-picker) select {
+            align-items: center;
+        }
+
+        /* Let achievements set the row height even for a very long roster. */
+        .pvpOverview > :global(.warband):not(:only-child) :global(.warband-scroll) {
+            contain: size;
+            flex: 1;
+            min-height: 12rem;
+            max-height: none;
+        }
+    }
+}
 
 .armoryLayout {
     display: flex;
