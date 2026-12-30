@@ -1,5 +1,6 @@
 /* eslint-disable react/prop-types */
 
+import { FiRefreshCw } from "react-icons/fi";
 import { useParams } from "react-router-dom";
 import Style from "../../Styles/modular/charDetails.module.css";
 import timeAgo, { isOlderThan5Minutes } from "../../helpers/timeAgo.js";
@@ -43,7 +44,7 @@ export default function ReloadBTN({ isUpdating, setUpdating }) {
         } finally {
             setUpdating(false);
         }
-    }, [name, realm, server, setData, setUpdating]);
+    }, [httpFetch, name, realm, server, setData, setUpdating]);
 
     useEffect(() => {
         if (!data?.updatedAt) return;
@@ -58,45 +59,22 @@ export default function ReloadBTN({ isUpdating, setUpdating }) {
 
     if (!data?.updatedAt) return null;
 
-    if (isUpdating) {
-        return (
-            <>
-                <span className={Style["last-updated"]}></span>
-                <button disabled className={Style["button"]}>
-                    Updating now . . .
-                </button>
-            </>
-        );
-    }
-    
-    return (<>
-        <span 
-            className={
-                Style["last-updated"]
-            }
-
-        >
-                Last updated: {lastUpdatedAt}
+    const pending = isUpdating || data.nowUpdating;
+    return (
+        <>
+            <span className={Style["last-updated"]}>
+                {lastUpdatedAt ? `Updated ${lastUpdatedAt}` : "Updated over a day ago"}
             </span>
-        <button 
-
-            disabled={!isDataOld}
-            
-            title={isDataOld 
-                ?  'Click to update'
-                : 'Data is already fresh'
-            }
-
-            onClick={async () => {
-                await patchCharacterData()}
-            }
-
-        className={Style["button"]}>{
-            data.nowUpdating ?  "Updating now!" : "Update Now"
-        }
-
-
-        </button>
-    </>)
-
+            <button
+                type="button"
+                className={Style.button}
+                disabled={isUpdating || !isDataOld}
+                title={isDataOld ? "Click to update" : "Data is already fresh"}
+                onClick={patchCharacterData}
+            >
+                <FiRefreshCw aria-hidden="true" />
+                {pending ? "Updating…" : "Update Now"}
+            </button>
+        </>
+    );
 }

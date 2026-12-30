@@ -1,0 +1,424 @@
+.banner {
+    --tint: #4084ab;
+    --light: #a7dafa;
+    --gold: #ffda87;
+    container: character-banner / inline-size;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 14px;
+    background: #090d1c;
+    border: 1px solid color-mix(in srgb, var(--light) 25%, #10172b);
+    box-shadow: 0 10px 24px #0005;
+}
+
+.hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.65rem 4.5% 1.65rem 2.4%;
+    min-height: clamp(10.75rem, 12cqw, 13rem);
+    background:
+        radial-gradient(ellipse at 53% 55%, color-mix(in srgb, var(--tint) 38%, transparent), transparent 70%),
+        linear-gradient(120deg, #121b2e, #080c19);
+}
+
+.panorama {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    overflow: hidden;
+    pointer-events: none;
+    mask-image: linear-gradient(90deg, transparent, black 17%, black 82%, transparent);
+}
+
+.panorama > * {
+    position: absolute;
+    top: 0;
+    left: 54%;
+    transform: translateX(-50%);
+    height: 100%;
+    width: auto;
+    max-width: none;
+    aspect-ratio: 2080 / 360;
+    mask-image: linear-gradient(90deg, transparent, black 14% 86%, transparent);
+}
+
+.hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #080f21eb, #080e1ecd 21%, transparent 42% 65%, #070c1ec9 82%, #080c1aef);
+    pointer-events: none;
+    z-index: -1;
+}
+
+.motion {
+    position: absolute;
+    bottom: 0.42rem;
+    right: 0.6rem;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    font-size: 0.88rem;
+    cursor: pointer;
+    background: #070b1680;
+    border: 1px solid #fff2;
+    color: #c1ccdf;
+    border-radius: 50%;
+}
+
+.motion:hover,
+.motion:focus-visible {
+    color: white;
+    background: #fff2;
+}
+
+.identity,
+.heading,
+.description,
+.guild,
+.score,
+.refresh {
+    display: flex;
+    align-items: center;
+}
+
+.identity {
+    min-width: 0;
+    max-width: 45%;
+    gap: clamp(1rem, 1.6cqw, 1.8rem);
+    text-shadow: 0 2px 6px #030816;
+}
+
+.portrait {
+    position: relative;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: clamp(4.5rem, 6.5cqw, 6.75rem);
+    aspect-ratio: 1;
+    border-radius: 16%;
+    font-size: 2rem;
+    color: var(--light);
+    background: #10182d;
+    border: 2px solid #edc477;
+    box-shadow:
+        0 0 0 3px #090f20, 0 0 0 4px #b88d5066,
+        0 6px 24px #040818, 0 0 32px color-mix(in srgb, var(--tint) 37%, transparent);
+}
+
+.avatar {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 14%;
+}
+
+.badge {
+    position: absolute;
+    bottom: -8%;
+    right: -9%;
+    width: 39%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 2px solid var(--light);
+    box-shadow: 0 0 0 3px #090d1c;
+}
+
+.bio {
+    display: grid;
+    gap: 0.52rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: #c5cde0;
+    font-size: clamp(0.82rem, 1cqw, 0.97rem);
+}
+
+.heading,
+.description {
+    flex-wrap: wrap;
+    gap: 0.25rem 0.85rem;
+    align-items: baseline;
+}
+
+.heading h1 {
+    font-size: clamp(1.44rem, 2.1cqw, 2.25rem);
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+    color: #fff3d4;
+    line-height: 1.12;
+}
+
+.heading span {
+    letter-spacing: 0.035em;
+    font-weight: 600;
+}
+
+.description strong {
+    color: var(--light);
+}
+
+.guild {
+    gap: 0.38rem;
+    color: var(--gold);
+    font-size: 0.94em;
+}
+
+.guild svg {
+    flex-shrink: 0;
+}
+
+.peak {
+    text-align: center;
+    display: grid;
+    justify-items: center;
+    gap: 0.3rem;
+    text-shadow: 0 2px 6px #05080e;
+}
+
+.label {
+    display: flex;
+    align-items: center;
+    gap: 0.68rem;
+    font-weight: 700;
+    font-size: 0.72rem;
+    letter-spacing: 0.21em;
+    color: var(--gold);
+    text-transform: uppercase;
+}
+
+.label::before,
+.label::after {
+    content: "";
+    width: 2.25rem;
+    height: 1px;
+    background: linear-gradient(to right, transparent, #edbe62);
+}
+
+.label::after {
+    transform: scaleX(-1);
+}
+
+.score {
+    color: var(--gold);
+    gap: 0.29em;
+    font-size: clamp(2.6rem, 4.1cqw, 4rem);
+    line-height: 1.03;
+    letter-spacing: -0.02em;
+}
+
+.score strong {
+    background: linear-gradient(#fffbe2 9%, #ffdf86 60%, #de923e);
+    background-clip: text;
+    color: transparent;
+    text-shadow: none;
+    filter: drop-shadow(0 2px 8px #fbb53335);
+}
+
+.score svg {
+    height: 0.92em;
+    color: #ecc272;
+}
+
+.score svg:last-child {
+    transform: scaleX(-1);
+}
+
+.bracket {
+    font-weight: 600;
+    color: #e6ecfa;
+    line-height: 1.4;
+    font-size: clamp(0.8rem, 1cqw, 0.95rem);
+}
+
+.toolbar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.45rem 1.55% 0.45rem 1%;
+    background: linear-gradient(110deg, #131c30, #0d1325 60%, #12192c);
+}
+
+.toolbar::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: linear-gradient(90deg, #ffffff14, #daaf61 50%, #ffffff14);
+}
+
+.seal {
+    position: absolute;
+    left: 54%;
+    top: 0;
+    transform: translate(-50%, -50%);
+    width: auto;
+    height: clamp(3.5rem, 7cqw, 5.5rem);
+    filter: drop-shadow(0 0 2px #030816) drop-shadow(0 3px 5px #030816cc);
+    pointer-events: none;
+}
+
+.refresh {
+    gap: 1rem;
+    justify-content: flex-end;
+}
+
+@container character-banner (max-width: 66rem) {
+    .heading,
+    .description {
+        column-gap: 0.58rem;
+    }
+
+    .hero {
+        padding-left: 1.5rem;
+        padding-right: 3.4rem;
+    }
+}
+
+@container character-banner (max-width: 52rem) {
+    .identity {
+        max-width: 47%;
+    }
+
+    .hero {
+        padding-left: 1rem;
+        padding-right: 2.25rem;
+    }
+
+    .hero::after {
+        background: linear-gradient(90deg, #080f21fa, #080e1edf 32%, transparent 51% 56%, #070c1edb 73%, #080c1aef);
+    }
+
+    .seal {
+        left: 44%;
+    }
+
+    .refresh {
+        gap: 0.55rem;
+    }
+
+    .refresh span {
+        font-size: 0.73rem;
+    }
+
+    .motion {
+        width: 1.8rem;
+        height: 1.8rem;
+        bottom: 0.28rem;
+        right: 0.28rem;
+    }
+
+    .bracket {
+        max-width: 11rem;
+    }
+}
+
+@container character-banner (max-width: 40rem) {
+    .hero {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.75rem;
+        padding: 1.25rem 1rem 1.1rem;
+    }
+
+    .identity {
+        max-width: 100%;
+        padding-right: 1.35rem;
+    }
+
+    .portrait {
+        width: 3.6rem;
+    }
+
+    .heading h1 {
+        font-size: 1.24rem;
+    }
+
+    .bio {
+        gap: 0.32rem;
+        font-size: 0.78rem;
+    }
+
+    .panorama {
+        inset: auto 0 0;
+        height: 8.25rem;
+        mask-image: linear-gradient(transparent, black 22%);
+    }
+
+    .panorama > * {
+        left: 75%;
+    }
+
+    .hero::after {
+        background: linear-gradient(90deg, #080f21ef, #080e1ecd 39%, transparent 67%);
+    }
+
+    .hero:has(.panorama):not(:has(.peak)) {
+        padding-bottom: 7rem;
+    }
+
+    .peak {
+        gap: 0.26rem;
+        max-width: 54%;
+    }
+
+    .label {
+        font-size: 0.64rem;
+        gap: 0.35rem;
+        letter-spacing: 0.13em;
+    }
+
+    .label::before,
+    .label::after {
+        width: 1.05rem;
+    }
+
+    .score {
+        font-size: 2.1rem;
+    }
+
+    .bracket {
+        font-size: 0.75rem;
+    }
+
+    .motion {
+        top: 0.45rem;
+        right: 0.45rem;
+        width: 2rem;
+        height: 2rem;
+    }
+
+    .toolbar {
+        padding: 0 0.5rem 0.6rem;
+        flex-wrap: wrap;
+        row-gap: 0.38rem;
+    }
+
+    .seal {
+        position: static;
+        transform: none;
+        height: 2.5rem;
+        margin-left: 0.25rem;
+    }
+
+    .refresh {
+        flex: 1;
+        margin-left: 0.75rem;
+        justify-content: space-between;
+    }
+
+    .refresh span {
+        font-size: 0.72rem;
+        line-height: 1.4;
+    }
+
+    .refresh button {
+        padding-inline: 0.58rem;
+    }
+}

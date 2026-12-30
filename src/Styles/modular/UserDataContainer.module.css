@@ -155,3 +155,77 @@
         transition: none;
     }
 }
+
+/* Only the character banner uses the inline treatment. */
+.compact {
+    display: flex;
+    align-items: center;
+}
+
+.compact .segment {
+    min-height: 2.75rem;
+    padding: 0.5rem clamp(0.65rem, 1.45vw, 1.55rem);
+    gap: 0.58rem;
+    text-transform: none;
+    flex-direction: row;
+    border-radius: 6px;
+}
+
+.compact .segment::before {
+    top: 28%;
+    bottom: 28%;
+}
+
+.compact svg {
+    flex-shrink: 0;
+    width: 1.14rem;
+    height: 1.14rem;
+    color: var(--light);
+}
+
+.compact .active svg {
+    fill: currentColor;
+    color: #ffda7c;
+}
+
+.compact .metric {
+    flex-direction: row;
+    gap: 0.36rem;
+    align-items: baseline;
+}
+
+.compact .metric strong {
+    font-size: 0.92rem;
+}
+
+.compact .metric span {
+    color: #bac6d8;
+    margin: 0;
+    font-size: 0.81rem;
+    font-weight: 500;
+}
+
+@container character-banner (max-width: 55rem) {
+    .compact .metric span {
+        display: none;
+    }
+}
+
+@container character-banner (max-width: 40rem) {
+    .compact {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .compact .segment {
+        gap: 0.35rem;
+        padding-inline: 0.25rem;
+    }
+}
+
+@container character-banner (min-width: 26rem) and (max-width: 40rem) {
+    .compact .metric span {
+        display: inline;
+    }
+}

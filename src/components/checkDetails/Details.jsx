@@ -4,7 +4,7 @@ import { useContext, useState } from "react";
 import Style from "../../Styles/modular/charDetails.module.css";
 import ReloadBTN from "./reloadBTN.jsx";
 import { CharacterContext } from "../../pages/CharDetails.jsx";
-import UserDataContainer from "./UserDataContainer.jsx";
+import CharacterBanner from "./banner/CharacterBanner.jsx";
 import StatsChart from "./StatsChart.jsx";
 import AchevementsSection from "./Achievements.jsx";
 import TalentsSection from "./TallentsSection.jsx";
@@ -15,7 +15,7 @@ import { CommentsProvider } from "./CommentsContext.js";
 import Warband from "./Warband.jsx";
 
 export function Details() {
-    const { data, location } = useContext(CharacterContext);
+    const { data } = useContext(CharacterContext);
     const [isUpdating, setUpdating] = useState(false);
     const characterImage = data?.media?.charImg;
 
@@ -75,31 +75,9 @@ export function Details() {
                             : "none",
                         filter: isUpdating ? "blur(5px)" : "none",
                     }}>
-                    <section className={Style.characterBanner} aria-label="Character summary">
-                        <img
-                            className={Style.characterAvatar}
-                            src={data?.media?.avatar}
-                            alt="Character Avatar"
-                        />
-                        <div className={Style.bannerContent}>
-                            <h3 className={Style.bannerCharName}>
-                                {data.name} - {data.playerRealm.name}
-                            </h3>
-                            <span>
-                                {data.race} | Level {data.level} |{" "}
-                                {data.class.name ? data.class.name : null} {data?.activeSpec?.name}
-                                {data?.activeSpec?.name ? `(${data?.activeSpec?.name})` : null}
-                                {data.guildName && <>| Guild: {data.guildName}</>}
-                            </span>
-                        </div>
-                        <div className={Style.refreshControls}>
-                            <ReloadBTN isUpdating={isUpdating} setUpdating={setUpdating} />
-                        </div>
-                    </section>
-
-                    {/* <div className={Style.engagement}> */}
-                    <UserDataContainer contextWindow={{ data, location }} />
-                    {/* </div> */}
+                    <CharacterBanner>
+                        <ReloadBTN isUpdating={isUpdating} setUpdating={setUpdating} />
+                    </CharacterBanner>
 
                     <section className={Style.statsFeed}>
                         <PvPRatingsSection
